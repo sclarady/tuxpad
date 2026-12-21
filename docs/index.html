@@ -190,7 +190,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
       <a href="#features">Features</a>
       <a href="#screens">Screenshots</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/sclarady/TuxPad">GitHub</a>
+      <a href="https://github.com/sclarady/tuxpad">GitHub</a>
     </nav>
   </header>
 
@@ -200,7 +200,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
       <p class="lede">Clear menus and an illustrated guide when you are starting out. Regular-expression search, macros, hex view and Git tools when you are not. Free software, installed from one file.</p>
       <div class="actions">
         <a class="btn" id="dl" href="#install">Download TuxPad <small>.deb for Ubuntu, Kubuntu, Debian</small></a>
-        <a class="textlink" id="guide" href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-User-Guide.pdf">Read the user guide (PDF)</a>
+        <a class="textlink" id="guide" href="https://github.com/sclarady/tuxpad/blob/main/TuxPad-User-Guide.pdf">Read the user guide (PDF)</a>
       </div>
       <p class="fine">Version <span data-version>2.5.8</span> · free under the GNU GPL v3 · needs Python 3 and PyQt6, which the installer fetches for you</p>
 
@@ -241,7 +241,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
     <section id="install" aria-labelledby="i-h">
       <h2 id="i-h">Install in three steps</h2>
       <ol class="steps">
-        <li><div><h3>Download the file</h3><p><a id="dl2" href="https://github.com/sclarady/TuxPad/raw/main/tuxpad_2.5.8_all.deb">tuxpad_<span data-version>2.5.8</span>_all.deb</a> is one small file with everything TuxPad needs.</p></div></li>
+        <li><div><h3>Download the file</h3><p><a id="dl2" href="https://github.com/sclarady/tuxpad/raw/main/tuxpad_2.5.8_all.deb">tuxpad_<span data-version>2.5.8</span>_all.deb</a> is one small file with everything TuxPad needs.</p></div></li>
         <li><div><h3>Open it</h3><p>Double-click the file. Your software installer usually opens, and Install does the rest. Your settings and backups are kept when you upgrade later.</p><p>Prefer the terminal? Run this in the folder you downloaded to:</p>
           <div class="cmd"><code id="cmd">sudo apt install ./tuxpad_2.5.8_all.deb</code><button type="button" id="copy">Copy</button></div></div></li>
         <li><div><h3>Start TuxPad</h3><p>Find it in your application menu (usually under Utilities), or press F1 inside TuxPad any time to open the user guide.</p></div></li>
@@ -255,10 +255,10 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
   <div class="wrap">
     <p>TuxPad is made by Shawn M. Clarady and released under the GNU General Public License, version 3 or later. It is an independent project and is not affiliated with Notepad++.</p>
     <ul>
-      <li><a href="https://github.com/sclarady/TuxPad">Source code</a></li>
-      <li><a href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-User-Guide.pdf">User guide</a></li>
-      <li><a href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-GPLv3-License.pdf">License (PDF)</a></li>
-      <li><a href="https://github.com/sclarady/TuxPad/issues">Report a problem</a></li>
+      <li><a href="https://github.com/sclarady/tuxpad">Source code</a></li>
+      <li><a href="https://github.com/sclarady/tuxpad/blob/main/TuxPad-User-Guide.pdf">User guide</a></li>
+      <li><a href="https://github.com/sclarady/tuxpad/blob/main/TuxPad-GPLv3-License.pdf">License (PDF)</a></li>
+      <li><a href="https://github.com/sclarady/tuxpad/issues">Report a problem</a></li>
     </ul>
   </div>
 </footer>
@@ -269,7 +269,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
 
   const file = "tuxpad_" + VERSION + "_all.deb";
   document.querySelectorAll("[data-version]").forEach(el => el.textContent = VERSION);
-  const url = "https://github.com/sclarady/TuxPad/raw/main/" + file;
+  const url = "https://github.com/sclarady/tuxpad/raw/main/" + file;
   document.getElementById("dl").href = url;
   document.getElementById("dl2").href = url;
   document.getElementById("cmd").textContent = "sudo apt install ./" + file;
