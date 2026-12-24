@@ -102,6 +102,10 @@ class MainWindow(QMainWindow):
     preview = _tools_module.preview
     batchrename = _tools_module.batchrename
     _utilities_initialize = _main_window_module._utilities_initialize
+    _updates_initialize = _main_window_module._updates_initialize
+    show_update = _main_window_module.show_update
+    hide_update = _main_window_module.hide_update
+    tell_updates = _main_window_module.tell_updates
     about = _tools_module.about
     userguide = _tools_module.userguide
     set_default_wrap = _appearance_module.set_default_wrap

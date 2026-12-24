@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.5.8_all.deb
+sudo apt install ./tuxpad_2.6.0_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -146,12 +146,13 @@ Empty values fall back to the built-in ones. Only `http://` and `https://` websi
 
 ## Data and privacy
 
-TuxPad works entirely locally and makes no network connections.
+Your text stays on your computer. TuxPad only goes online by itself to ask GitHub for the number of the newest version, at most once a day. Nothing about you or your files is sent, and nothing is ever installed by itself. Turn it off with **Help → Tell me about new versions**.
 
 | Path | Contents |
 | --- | --- |
 | `~/.local/share/tuxpad/session.json` | Open tabs and unsaved text for crash recovery |
 | `~/.local/share/tuxpad/versions/` | Copies of each file taken before it is saved over |
+| `~/.local/share/tuxpad/updates.json` | When it last looked for a new version, and your choice about it |
 | `~/.local/share/tuxpad/preferences.json` | Your settings, including colors, theme, toolbar and shortcuts |
 | `~/.local/state/tuxpad/logs/` | Diagnostic log (rotating, 1 MB x 4); open it from **Help → Diagnostics** |
 | `~/.config/tuxpad/about.json` | Optional overrides for **Help → About TuxPad** (description, developer, copyright, website) |
@@ -238,8 +239,14 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `backups.py` | Version backup creation and optional retention |
 | `terminal.py` | Launches whichever supported terminal is installed |
 | `diagnostics.py` | Rotating log file |
+| `updates.py` | The check for a new version |
 
 ## Changelog
+
+### 2.6.0
+
+- TuxPad now tells you when a new version is available, with a button that opens the download page. It checks GitHub at most once a day and never installs anything by itself.
+- New **Help → Check for a new version**, and **Help → Tell me about new versions** to turn the notices off.
 
 ### 2.5.8
 

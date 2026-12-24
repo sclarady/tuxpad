@@ -1,8 +1,8 @@
 Package: tuxpad
-Version: 2.5.8
+Version: 2.6.0
 Architecture: all
 Maintainer: TuxPad Project <local@localhost>
-Depends: python3-pyqt6.qtsvg, python3, python3-pyqt6, python3-pyqt6.qsci
+Depends: python3-pyqt6.qtsvg, python3, python3-pyqt6, python3-pyqt6.qsci, ca-certificates
 Section: editors
 Priority: optional
 Description: Native Qt text and source code editor

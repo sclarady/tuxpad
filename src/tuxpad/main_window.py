@@ -97,3 +97,50 @@ def _utilities_initialize(self):
         if n == 'User guide (PDF)':
             action.setShortcut(QKeySequence('F1'))
     self.applyprefs()
+
+def _updates_initialize(self):
+    """Help menu entries and the bar that says a new version is out."""
+    from updates import Updates
+    from version import VERSION
+    self.updates = Updates(VERSION, ROOT / 'updates.json', self)
+    self.updates.checked.connect(self.show_update)
+    self.update_bar = None
+    menu = next((a.menu() for a in self.menuBar().actions() if a.text().replace('&', '') == 'Help'))
+    menu.addAction('Check for a new version').triggered.connect(lambda checked=False: self.updates.look(True))
+    tell = menu.addAction('Tell me about new versions')
+    tell.setCheckable(True)
+    tell.setChecked(self.updates.on)
+    tell.toggled.connect(self.tell_updates)
+
+def show_update(self, version, asked, worked):
+    from updates import PAGE
+    from version import VERSION
+    if worked:
+        self.hide_update()
+    if version:
+        self.addToolBarBreak()
+        self.update_bar = self.addToolBar('New version')
+        self.update_bar.setObjectName('updateBar')
+        self.update_bar.setMovable(False)
+        text = QLabel(f'TuxPad {version} is available. You have {VERSION}.')
+        text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        text.setIndent(6)
+        self.update_bar.addWidget(text)
+        for label, fn in [('Download', lambda: QDesktopServices.openUrl(QUrl(PAGE))), ('Skip this version', lambda: (self.updates.skip(version), self.hide_update()))]:
+            button = QPushButton(label)
+            button.clicked.connect(lambda checked=False, f=fn: f())
+            self.update_bar.addWidget(button)
+    elif asked:
+        QMessageBox.information(self, 'TuxPad', f'You have the newest version, {VERSION}.' if worked else "Couldn't check for a new version. Check your internet connection and try again.")
+
+def hide_update(self):
+    if self.update_bar:
+        self.removeToolBarBreak(self.update_bar)
+        self.removeToolBar(self.update_bar)
+        self.update_bar.deleteLater()
+        self.update_bar = None
+
+def tell_updates(self, on):
+    self.updates.set_on(on)
+    if not on:
+        self.hide_update()

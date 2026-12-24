@@ -222,6 +222,7 @@ def __init__(self):
     menu.addAction('Reset appearance').triggered.connect(self.reset_appearance)
     menu.addAction('Backup preferences').triggered.connect(self.backup_preferences)
     next(a.menu() for a in self.menuBar().actions() if a.text().replace('&', '') == 'Help').addAction('Diagnostics: open log folder').triggered.connect(self.diagnostics)
+    self._updates_initialize()
     self.visual_ready = True
     self.native_palette = QApplication.instance().palette()
     self.applyprefs()

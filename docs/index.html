@@ -202,7 +202,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
         <a class="btn" id="dl" href="#install">Download TuxPad <small>.deb for Ubuntu, Kubuntu, Debian</small></a>
         <a class="textlink" id="guide" href="https://github.com/sclarady/tuxpad/blob/main/TuxPad-User-Guide.pdf">Read the user guide (PDF)</a>
       </div>
-      <p class="fine">Version <span data-version>2.5.8</span> · free under the GNU GPL v3 · needs Python 3 and PyQt6, which the installer fetches for you</p>
+      <p class="fine">Version <span data-version>2.6.0</span> · free under the GNU GPL v3 · needs Python 3 and PyQt6, which the installer fetches for you</p>
 
       <div class="stage">
         <div class="window"><img id="shot" src="assets/editor-light.webp" width="1600" height="985" alt="TuxPad with two Python and text files open in tabs, a toolbar, and the Linux menus along the top"></div>
@@ -241,9 +241,9 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
     <section id="install" aria-labelledby="i-h">
       <h2 id="i-h">Install in three steps</h2>
       <ol class="steps">
-        <li><div><h3>Download the file</h3><p><a id="dl2" href="https://github.com/sclarady/tuxpad/raw/main/tuxpad_2.5.8_all.deb">tuxpad_<span data-version>2.5.8</span>_all.deb</a> is one small file with everything TuxPad needs.</p></div></li>
+        <li><div><h3>Download the file</h3><p><a id="dl2" href="https://github.com/sclarady/tuxpad/raw/main/tuxpad_2.6.0_all.deb">tuxpad_<span data-version>2.6.0</span>_all.deb</a> is one small file with everything TuxPad needs.</p></div></li>
         <li><div><h3>Open it</h3><p>Double-click the file. Your software installer usually opens, and Install does the rest. Your settings and backups are kept when you upgrade later.</p><p>Prefer the terminal? Run this in the folder you downloaded to:</p>
-          <div class="cmd"><code id="cmd">sudo apt install ./tuxpad_2.5.8_all.deb</code><button type="button" id="copy">Copy</button></div></div></li>
+          <div class="cmd"><code id="cmd">sudo apt install ./tuxpad_2.6.0_all.deb</code><button type="button" id="copy">Copy</button></div></div></li>
         <li><div><h3>Start TuxPad</h3><p>Find it in your application menu (usually under Utilities), or press F1 inside TuxPad any time to open the user guide.</p></div></li>
       </ol>
       <p class="fine">To remove it: <code style="font-family:var(--mono)">sudo apt remove tuxpad</code></p>
@@ -265,7 +265,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24p
 
 <script>
   // Edit this line for each release; the download links and install command follow it.
-  const VERSION = "2.5.8";
+  const VERSION = "2.6.0";
 
   const file = "tuxpad_" + VERSION + "_all.deb";
   document.querySelectorAll("[data-version]").forEach(el => el.textContent = VERSION);

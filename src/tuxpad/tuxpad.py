@@ -7,6 +7,7 @@ if __name__ == '__main__':
     app.setWindowIcon(QIcon('/usr/share/icons/hicolor/128x128/apps/tuxpad.png'))
     w = MainWindow()
     w.show()
+    w.updates.start()
     for p in sys.argv[1:]:
         w.load(p)
     sys.exit(app.exec())
