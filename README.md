@@ -307,6 +307,10 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 - Unit tests for file saving, encoding detection and backup retention
 - Optional syntax color presets (for example a high-contrast set)
 
+## Support
+
+If this app helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sclarady).
+
 ## License
 
 Copyright © 2026 Shawn M. Clarady
