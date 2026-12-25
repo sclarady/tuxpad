@@ -312,7 +312,6 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 - Replace the per-module function mixing with plain classes
 - Add a short license notice to the top of each source file
 - Add `pyproject.toml` and a Debian changelog
-- Unit tests for file saving, encoding detection and backup retention
 - Optional syntax color presets (for example a high-contrast set)
 
 ## Support
