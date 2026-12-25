@@ -152,6 +152,7 @@ Your text stays on your computer. TuxPad only goes online by itself to ask GitHu
 | Path | Contents |
 | --- | --- |
 | `~/.local/share/tuxpad/session.json` | Open tabs and unsaved text for crash recovery |
+| `~/.local/share/tuxpad/session-*.json` | The same, for each extra window open at the same time |
 | `~/.local/share/tuxpad/versions/` | Copies of each file taken before it is saved over |
 | `~/.local/share/tuxpad/updates.json` | When it last looked for a new version, and your choice about it |
 | `~/.local/share/tuxpad/preferences.json` | Your settings, including colors, theme, toolbar and shortcuts |
@@ -234,6 +235,7 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `main_window.py` | Core menus, toolbar actions and startup |
 | `editor.py` | Editor tabs and groups, syntax, encoding, line endings, transforms, workspace, shortcuts and preferences |
 | `documents.py` | Open, save, close, session snapshots and recovery, version history, secure mode |
+| `sessions.py` | Gives each open window its own session file, and finds the ones left by closed windows |
 | `search.py` | Find / replace, find in files, bookmarks, regex tester, replace on disk |
 | `appearance.py` | Themes, toolbar, editor colors, **syntax colors and contrast handling** |
 | `tools.py` | Console, Git, hex tools, duplicate finder, macros, batch rename, CSV, log monitor, backups, About |
@@ -243,6 +245,11 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `updates.py` | The check for a new version |
 
 ## Changelog
+
+### Unreleased
+
+- Unsaved text is no longer lost when more than one TuxPad window is open, including when you open a file from the file manager while TuxPad is running. Each window now keeps its own recovery file, and the next window you open brings back the tabs of any that have closed.
+- A second window now starts without copies of the first window's tabs.
 
 ### 2.6.1
 

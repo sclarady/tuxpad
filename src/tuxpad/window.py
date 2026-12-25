@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
     closecurrent = _documents_module.closecurrent
     _base_snapshot = _documents_module._base_snapshot
     restore = _documents_module.restore
+    restore_tabs = _documents_module.restore_tabs
     _base_closeEvent = _documents_module._base_closeEvent
     finddialog = _search_module.finddialog
     nextfind = _search_module.nextfind

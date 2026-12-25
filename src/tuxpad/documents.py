@@ -1,5 +1,6 @@
 """TuxPad documents operations."""
 from common import *
+import sessions
 
 def _base_new(self, text='', path=None, encoding='utf-8', modified=False, group=None):
     t = group or self.active
@@ -119,30 +120,55 @@ def closecurrent(self):
 
 def _base_snapshot(self):
     try:
-        atomic(STATE, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)]]}))
+        atomic(self.session.path, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)]]}))
     except Exception as ex:
         logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
         self.statusBar().showMessage('Recovery save failed: ' + str(ex))
 
+def read_session(path):
+    d = json.loads(path.read_text())
+    return d, [(a['path'], a['encoding'], a['text'], a['modified']) for a in d['tabs']]
+
 def restore(self):
+    self.session = sessions.start()
     try:
-        d = json.loads(STATE.read_text())
+        d, tabs = read_session(STATE)
         self.dark = d.get('dark', False)
         self.font.fromString(d.get('font', ''))
         self.applytheme()
-        for a in d['tabs']:
-            if a['text'] is None and a['path']:
-                self.load(a['path'])
-            else:
-                self.new(a['text'] or '', a['path'], a['encoding'], a['modified'])
+        if self.session.path == STATE:
+            self.restore_tabs(tabs)
     except Exception:
         logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
-        pass
+    taken = []
+    for old in sessions.left_behind():
+        try:
+            _, tabs = read_session(old.path)
+            self.restore_tabs([tab for tab in tabs if tab[0] or tab[2]])
+            taken.append(old)
+        except Exception:
+            logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
+            old.release()
     if not self.ed():
         self.new()
+    if taken or self.session.path != STATE:
+        saved = self.snapshot()
+        for old in taken:
+            old.remove() if saved else old.release()
+
+def restore_tabs(self, tabs):
+    for path, encoding, text, modified in tabs:
+        if text is None and path:
+            self.load(path)
+        else:
+            self.new(text or '', path, encoding, modified)
 
 def _base_closeEvent(self, event):
     self.snapshot()
+    self.timer.stop()
+    if self.session:
+        self.session.release()
+        self.session = None
     event.accept()
 
 def backup(self, p):
@@ -195,11 +221,15 @@ def securemode(self):
     self.statusBar().showMessage('Secure mode ' + ('enabled' if e in self.secure else 'disabled'))
 
 def snapshot(self):
+    if not self.session:
+        return False
     try:
-        atomic(STATE, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)] if e not in self.secure]}))
+        atomic(self.session.path, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)] if e not in self.secure]}))
+        return True
     except Exception as ex:
         logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
         self.statusBar().showMessage(str(ex))
+        return False
 
 def save(self, asnew=False, e=None):
     e = e or self.ed()
