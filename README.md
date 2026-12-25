@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.6.1_all.deb
+sudo apt install ./tuxpad_2.6.2_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -249,7 +249,7 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 
 ## Changelog
 
-### Unreleased
+### 2.6.2
 
 - Unsaved text is no longer lost when more than one TuxPad window is open, including when you open a file from the file manager while TuxPad is running. Each window now keeps its own recovery file, and the next window you open brings back the tabs of any that have closed.
 - A second window now starts without copies of the first window's tabs.
@@ -257,6 +257,7 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 - Files saved as UTF-32, or as UTF-16 without a byte order mark, can be opened again. For the second kind TuxPad asks which encoding to use and suggests one.
 - A save that fails no longer uses up one of the versions you chose to keep.
 - **Save As** onto a symbolic link now updates the file it points to instead of replacing the link.
+- The user guide covers the changes above, and what was new in 2.6.1.
 
 ### 2.6.1
 
