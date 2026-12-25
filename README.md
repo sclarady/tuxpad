@@ -216,8 +216,11 @@ src/tuxpad/        the Python source (modules listed below)
 packaging/         launcher, .desktop file, icons, logo and Debian control/copyright files
 build-deb.sh       builds the .deb from this repository
 docs/              project web page for GitHub Pages
+guide/             text, pictures and build script of the user guide
 TuxPad-User-Guide.pdf, TuxPad-GPLv3-License.pdf, LICENSE
 ```
+
+To change the user guide, edit the text in `guide/build_guide.py` and run `python3 guide/build_guide.py` (needs `python3-reportlab` and the DejaVu fonts). It takes the version number from `src/tuxpad/version.py` and writes `TuxPad-User-Guide.pdf`. If TuxPad's window looks different, run `python3 guide/take_screenshots.py` first. Then build the package, so that **F1** opens the new guide.
 
 To build the package yourself, run `./build-deb.sh` in the repository folder. It needs `dpkg-deb` and writes `tuxpad_<version>_all.deb` next to the script. To run TuxPad straight from the source without installing it, use `python3 src/tuxpad/tuxpad.py` (needs `python3-pyqt6`, `python3-pyqt6.qsci` and `python3-pyqt6.qtsvg`).
 
