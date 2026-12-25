@@ -2,9 +2,21 @@
 from common import *
 import sessions
 
+class Editor(Qsci.QsciScintilla):
+    """An editor that can be marked as unsaved. QScintilla itself ignores setModified(True)."""
+    unsaved = False
+
+    def isModified(self):
+        return self.unsaved or super().isModified()
+
+    def setModified(self, modified):
+        self.unsaved = modified
+        super().setModified(modified)
+        self.modificationChanged.emit(modified)
+
 def _base_new(self, text='', path=None, encoding='utf-8', modified=False, group=None):
     t = group or self.active
-    e = Qsci.QsciScintilla()
+    e = Editor()
     e.path = path
     e.encoding = encoding
     e.setUtf8(True)
@@ -46,6 +58,18 @@ def open(self):
     paths, _ = QFileDialog.getOpenFileNames(self, 'Open files')
     [self.load(p) for p in paths]
 
+def guess_wide(b):
+    """The likely encoding of UTF-16 text without a byte order mark, or None if b looks binary."""
+    even, odd = b[::2].count(0), b[1::2].count(0)
+    if even == odd:
+        return None
+    enc = 'utf-16-le' if odd > even else 'utf-16-be'
+    try:
+        s = b.decode(enc)
+    except UnicodeDecodeError:
+        return None
+    return None if re.search('[\x00-\x08\x0e-\x1a\x1c-\x1f]', s) else enc
+
 def load(self, p):
     p = str(Path(p).resolve())
     for t in self.groups:
@@ -57,11 +81,15 @@ def load(self, p):
                 return
     try:
         b = Path(p).read_bytes()
-        enc = 'utf-8-sig' if b.startswith(b'\xef\xbb\xbf') else 'utf-16' if b.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8'
+        enc = 'utf-8-sig' if b.startswith(b'\xef\xbb\xbf') else 'utf-32' if b.startswith((b'\xff\xfe\x00\x00', b'\x00\x00\xfe\xff')) else 'utf-16' if b.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8'
+        wide = guess_wide(b) if enc == 'utf-8' and b'\x00' in b else None
         try:
-            s = b.decode(enc)
+            s = None if wide else b.decode(enc)
         except UnicodeDecodeError:
-            enc, ok = QInputDialog.getItem(self, 'Encoding', 'Choose file encoding', ['cp1252', 'latin-1', 'utf-8', 'utf-16'], 0, False)
+            s = None
+        if s is None:
+            choices = ['cp1252', 'latin-1', 'utf-8', 'utf-16', 'utf-16-le', 'utf-16-be']
+            enc, ok = QInputDialog.getItem(self, 'Encoding', 'Choose file encoding', choices, choices.index(wide or 'cp1252'), False)
             if not ok:
                 return
             s = b.decode(enc)
@@ -82,8 +110,9 @@ def _base_save(self, asnew=False, e=None):
     if not p:
         return False
     try:
-        self.backup(p)
-        atomic(p, e.text(), e.encoding)
+        p = str(Path(p).resolve())      # write to the file a link points to, not over the link
+        with self.backup(p):
+            atomic(p, e.text(), e.encoding)
         e.path = p
         e.setModified(False)
         self.label(next((t for t in self.groups if t.indexOf(e) >= 0)), e)
@@ -172,8 +201,9 @@ def _base_closeEvent(self, event):
     event.accept()
 
 def backup(self, p):
-    from backups import create_backup
-    create_backup(p, ROOT / 'versions', int(self.settings.get('backup_keep', 0)))
+    """Use as "with self.backup(p):" around the code that writes p."""
+    from backups import backed_up
+    return backed_up(p, ROOT / 'versions', int(self.settings.get('backup_keep', 0)))
 
 def history(self):
     e = self.ed()
@@ -241,6 +271,7 @@ def save(self, asnew=False, e=None):
     if not p:
         return False
     try:
+        p = str(Path(p).resolve())
         atomic(p, e.text(), e.encoding)
         e.path = p
         e.setModified(False)

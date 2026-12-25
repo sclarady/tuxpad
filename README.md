@@ -217,8 +217,11 @@ src/tuxpad/        the Python source (modules listed below)
 packaging/         launcher, .desktop file, icons, logo and Debian control/copyright files
 build-deb.sh       builds the .deb from this repository
 docs/              project web page for GitHub Pages
+guide/             text, pictures and build script of the user guide
 TuxPad-User-Guide.pdf, TuxPad-GPLv3-License.pdf, LICENSE
 ```
+
+To change the user guide, edit the text in `guide/build_guide.py` and run `python3 guide/build_guide.py` (needs `python3-reportlab` and the DejaVu fonts). It takes the version number from `src/tuxpad/version.py` and writes `TuxPad-User-Guide.pdf`. If TuxPad's window looks different, run `python3 guide/take_screenshots.py` first. Then build the package, so that **F1** opens the new guide.
 
 To build the package yourself, run `./build-deb.sh` in the repository folder. It needs `dpkg-deb` and writes `tuxpad_<version>_all.deb` next to the script. To run TuxPad straight from the source without installing it, use `python3 src/tuxpad/tuxpad.py` (needs `python3-pyqt6`, `python3-pyqt6.qsci` and `python3-pyqt6.qtsvg`).
 
@@ -250,6 +253,10 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 
 - Unsaved text is no longer lost when more than one TuxPad window is open, including when you open a file from the file manager while TuxPad is running. Each window now keeps its own recovery file, and the next window you open brings back the tabs of any that have closed.
 - A second window now starts without copies of the first window's tabs.
+- Changing the save encoding now marks the tab as unsaved, so Save All saves it and closing the tab asks first.
+- Files saved as UTF-32, or as UTF-16 without a byte order mark, can be opened again. For the second kind TuxPad asks which encoding to use and suggests one.
+- A save that fails no longer uses up one of the versions you chose to keep.
+- **Save As** onto a symbolic link now updates the file it points to instead of replacing the link.
 
 ### 2.6.1
 
@@ -319,7 +326,6 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 - Replace the per-module function mixing with plain classes
 - Add a short license notice to the top of each source file
 - Add `pyproject.toml` and a Debian changelog
-- Unit tests for file saving, encoding detection and backup retention
 - Optional syntax color presets (for example a high-contrast set)
 
 ## Support
