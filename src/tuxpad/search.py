@@ -217,8 +217,8 @@ def diskreplace(self):
                 raw = p.read_bytes()
                 if hashlib.sha256(raw).digest() != h:
                     raise ValueError('Changed since preview')
-                self.backup(p)
-                atomic(p, raw.decode().replace(a, b))
+                with self.backup(p):
+                    atomic(p, raw.decode().replace(a, b))
                 done += 1
             except Exception as ex:
                 logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
