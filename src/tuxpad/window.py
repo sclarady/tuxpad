@@ -8,7 +8,7 @@ import tools as _tools_module
 
 class MainWindow(QMainWindow):
     THEMES = {'TuxPad Classic': ('#edf0f4', '#ffffff', '#202833', '#b8c8db', '#2676c5'), 'TuxPad Modern': ('#f5f7fa', '#ffffff', '#263244', '#dce3eb', '#087f8c'), 'TuxPad Dark': ('#292e36', '#20242b', '#e4e8ee', '#505c6c', '#64b5f6'), 'TuxPad Midnight': ('#17243b', '#101a2c', '#e4efff', '#344b70', '#77baff'), 'TuxPad Retro': ('#d4d0c8', '#ffffff', '#202020', '#a7a7a7', '#000080'), 'TuxPad High Contrast': ('#000000', '#000000', '#ffffff', '#555555', '#ffff00')}
-    DEFAULT_TOOLS = ['File/New', 'File/Open…', 'File/Save', 'File/Save All', '|', 'Edit/Cut', 'Edit/Copy', 'Edit/Paste', 'Edit/Undo', 'Edit/Redo', '|', 'Search/Find / Replace…', 'Search/Replace…', 'Search/Toggle bookmark', '|', 'Linux/Open interactive terminal', 'Utilities/Duplicate file finder', 'Utilities/Hex editor', 'Settings/Appearance…']
+    DEFAULT_TOOLS = ['File/New', 'File/Open…', 'File/Save', 'File/Save All', '|', 'Edit/Cut', 'Edit/Copy', 'Edit/Paste', 'Edit/Undo', 'Edit/Redo', '|', 'Search/Find / Replace…', 'Search/Replace…', 'Search/Toggle bookmark', '|', 'View/Font size', '|', 'Linux/Open interactive terminal', 'Utilities/Duplicate file finder', 'Utilities/Hex editor', 'Settings/Appearance…']
     _base_initialize = _main_window_module._base_initialize
     group = _editor_module.group
     ed = _editor_module.ed
@@ -35,6 +35,10 @@ class MainWindow(QMainWindow):
     _base_applytheme = _appearance_module._base_applytheme
     _base_theme = _appearance_module._base_theme
     choosefont = _editor_module.choosefont
+    fontsize_menu = _editor_module.fontsize_menu
+    show_fontsize = _editor_module.show_fontsize
+    setfontsize = _editor_module.setfontsize
+    otherfontsize = _editor_module.otherfontsize
     wrap = _editor_module.wrap
     formatjson = _editor_module.formatjson
     compare = _editor_module.compare

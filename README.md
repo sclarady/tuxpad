@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.6.0_all.deb
+sudo apt install ./tuxpad_2.6.1_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -56,6 +56,7 @@ sudo apt remove tuxpad
 - Macro recording and playback
 - Smart paste
 - Function list
+- Font size button on the toolbar, also in **View → Font size**
 - Code folding, word wrap, zoom, show whitespace and line endings, full screen, read-only mode
 - Case conversion, tabs to spaces (and back)
 - Line tools: sort, reverse, remove duplicate or blank lines, trim whitespace, join lines
@@ -242,6 +243,13 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `updates.py` | The check for a new version |
 
 ## Changelog
+
+### 2.6.1
+
+- New **font size button** on the toolbar, also under **View → Font size**. It changes the text in every open tab and is remembered. If you have customized your toolbar, add it with **Settings → Customize toolbar…**.
+- Line numbers now change size along with the text.
+- The Find / Replace button shows its magnifying glass again.
+- The folding strip beside the text now follows the theme instead of staying white on dark themes.
 
 ### 2.6.0
 

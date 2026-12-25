@@ -120,6 +120,42 @@ def choosefont(self):
     if ok:
         self.font = font
         self.applytheme()
+        self.show_fontsize()
+
+def fontsize_menu(self, menu):
+    """The list of sizes, used by the View menu and the toolbar button."""
+    sizes = self.fontsizes = menu.addMenu('Font size')
+    for size in (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72):
+        a = sizes.addAction(str(size))
+        a.setCheckable(True)
+        a.triggered.connect(lambda checked=False, n=size: self.setfontsize(n))
+    sizes.addSeparator()
+    other = sizes.addAction('Other size…')
+    other.setCheckable(True)
+    other.triggered.connect(lambda checked=False: self.otherfontsize())
+    sizes.aboutToShow.connect(self.show_fontsize)
+
+def show_fontsize(self):
+    """Tick the size in use and name it in the toolbar button's tooltip."""
+    current = str(self.font.pointSize())
+    actions = [a for a in self.fontsizes.actions() if not a.isSeparator()]
+    listed = any(a.text() == current for a in actions)
+    for a in actions:
+        a.setChecked(a.text() == current if listed else a is actions[-1])
+    self.fontsizes.menuAction().setToolTip(f'Font size: {current}')
+
+def setfontsize(self, size):
+    self.font.setPointSize(size)
+    for t in self.groups:
+        for i in range(t.count()):
+            t.widget(i).zoomTo(0)
+    self.applytheme()
+    self.show_fontsize()
+
+def otherfontsize(self):
+    size, ok = QInputDialog.getInt(self, 'Font size', 'Size in points', self.font.pointSize(), 4, 200)
+    if ok:
+        self.setfontsize(size)
 
 def wrap(self):
     e = self.ed()

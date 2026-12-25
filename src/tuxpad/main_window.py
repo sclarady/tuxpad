@@ -36,6 +36,7 @@ def _base_initialize(self):
     act('&View', 'Split / Move Tab', self.movesplit)
     act('&View', 'Toggle Dark Theme', self.theme)
     act('&View', 'Font…', self.choosefont)
+    self.fontsize_menu(menus['&View'])
     act('&View', 'Zoom In', lambda: self.ed().zoomIn(), 'Ctrl++')
     act('&View', 'Zoom Out', lambda: self.ed().zoomOut(), 'Ctrl+-')
     act('&View', 'Toggle Word Wrap', self.wrap)
