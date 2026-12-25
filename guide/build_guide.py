@@ -283,14 +283,15 @@ h2("Creating, opening and saving")
 bullet("<b>New file: File → New</b> or <kbd>Ctrl+N</kbd>. You can also click the <b>+</b> button just after your last tab, or double-click the empty space beside the tabs.")
 bullet("<b>Open files: File → Open…</b> or <kbd>Ctrl+O</kbd>. You can pick several files at once. You can also drag files from your file manager onto the TuxPad window.")
 bullet("<b>Save:</b> <kbd>Ctrl+S</kbd>. A new file asks you where to save it and what to call it.")
-bullet("<b>Save under a new name: File → Save As…</b> or <kbd>Ctrl+Shift+S</kbd>.")
+bullet("<b>Save under a new name: File → Save As…</b> or <kbd>Ctrl+Shift+S</kbd>. If you pick a link to another file, TuxPad updates that file and keeps the link.")
 bullet("<b>Save every open file: File → Save All</b> or <kbd>Ctrl+Alt+S</kbd>.")
 bullet("<b>Close the current tab:</b> <kbd>Ctrl+W</kbd>. If there are unsaved changes, TuxPad asks whether to <b>Save</b>, <b>Discard</b> or <b>Cancel</b>.")
 note("If you open a file that is already open, TuxPad simply takes you to its tab. If a file is not text (a program or a picture, for example), TuxPad says so and does not open it as text. Use the Hex viewer or Hex editor for those (chapter 10).")
 
 h2("Files with strange characters")
 p("Most files use the <b>utf-8</b> encoding. If a file does not, TuxPad asks you to pick one when you open it. <b>cp1252</b> is a good first guess for files made on Windows. If you are unsure, choose <b>Utilities → Detect text encoding</b> and select the file. TuxPad gives an estimate.")
-p("To save a file in a different encoding, use <b>Tools → Change Save Encoding…</b> or <b>Encoding → Save encoding</b>.")
+p("Some <b>utf-16</b> files do not say which kind they are. TuxPad then asks, with its best guess already selected. If the text looks wrong, close the tab without saving, open the file again and pick another one.")
+p("To save a file in a different encoding, use <b>Tools → Change Save Encoding…</b> or <b>Encoding → Save encoding</b>. The tab is then marked as unsaved. Save it to write the file in the new encoding.")
 
 h2("Line endings")
 p("Windows, Linux and older Mac files end their lines differently. The <b>Encoding</b> menu has <b>Unix LF</b>, <b>Windows CRLF</b> and <b>Mac CR</b>. Choose one to convert the whole file. This matters when you share files with Windows users or programs that are fussy.")
@@ -310,12 +311,17 @@ h2("Recovery after a crash or shutdown")
 p("About every 15 seconds TuxPad quietly saves a recovery copy of every tab that has unsaved changes. If the power goes out or TuxPad closes unexpectedly, start it again and your tabs and text come back, including new files you never saved.")
 p("When you close the whole TuxPad window, it does not ask about unsaved changes. It keeps them and brings them back next time. When you close a single tab, it does ask.")
 
+h2("More than one window")
+p("You can have several TuxPad windows open. Starting TuxPad again opens another one, and so does opening a file from your file manager. Each window keeps its own recovery copy, so no window can overwrite the unsaved text of another.")
+bullet("A second window does not repeat the tabs of the first one.")
+bullet("Tabs from windows you have closed come back in the next window you open, all together.")
+
 h2("Older versions of your files")
 p("Every time you save over an existing file, TuxPad first keeps a copy of what was there. To get an old copy back:")
 step("Open the file, then choose <b>Utilities → File version history</b>.")
 step("Pick a copy from the list. The names show the date and time they were made, and the newest is first.")
 step("The old copy opens in a new tab. Nothing is overwritten. Use <b>Save As</b> to keep it.")
-p("By default every version is kept. To keep only the newest few per file, choose <b>Settings → Backup preferences</b> and type how many to keep (0 means keep everything). To clear out old copies, use <b>Settings → Backup manager</b>. It asks for an age in days, shows you the list, and only deletes after you confirm.")
+p("By default every version is kept. To keep only the newest few per file, choose <b>Settings → Backup preferences</b> and type how many to keep (0 means keep everything). A save that fails does not use up one of them. To clear out old copies, use <b>Settings → Backup manager</b>. It asks for an age in days, shows you the list, and only deletes after you confirm.")
 
 h2("Private documents: Secure document mode")
 p("For a tab with passwords or other private text, choose <b>File → Secure document mode</b> and confirm. TuxPad then leaves that tab out of recovery copies and version backups, and macros are not recorded in it. Because it is not kept for you, closing the window asks whether to save it. Copies made before you turned the mode on are not erased.")
@@ -498,7 +504,7 @@ h2("Where TuxPad keeps things")
 p("All of it stays on your computer, in your own home folder:")
 table(185, [
     ("<code>~/.local/share/tuxpad/</code>",
-     "Your recovery copy and font (<code>session.json</code>), your settings (<code>preferences.json</code>), your choice about new versions (<code>updates.json</code>) and older file versions (<code>versions</code>)."),
+     "Your recovery copy and font (<code>session.json</code>, and <code>session-….json</code> for extra windows), your settings (<code>preferences.json</code>), your choice about new versions (<code>updates.json</code>) and older file versions (<code>versions</code>)."),
     ("<code>~/.local/state/tuxpad/logs/</code>",
      "A diagnostic log that records problems. Open it from <b>Help → Diagnostics: open log folder</b>. It is useful if you ever need to report a bug."),
     ("<code>~/.config/tuxpad/about.json</code>",
