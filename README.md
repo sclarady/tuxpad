@@ -244,6 +244,13 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 
 ## Changelog
 
+### Unreleased
+
+- Changing the save encoding now marks the tab as unsaved, so Save All saves it and closing the tab asks first.
+- Files saved as UTF-32, or as UTF-16 without a byte order mark, can be opened again. For the second kind TuxPad asks which encoding to use and suggests one.
+- A save that fails no longer uses up one of the versions you chose to keep.
+- **Save As** onto a symbolic link now updates the file it points to instead of replacing the link.
+
 ### 2.6.1
 
 - New **font size button** on the toolbar, also under **View → Font size**. It changes the text in every open tab and is remembered. If you have customized your toolbar, add it with **Settings → Customize toolbar…**.

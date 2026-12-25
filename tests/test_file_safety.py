@@ -141,6 +141,21 @@ class SavingTest(FileCase):
         self.assertEqual(self.path.read_bytes(), b"old")
         self.assertEqual((e.path, e.isModified()), (str(other), False))
 
+    def test_save_as_onto_a_link_updates_the_real_file(self):
+        for secure in (False, True):
+            with self.subTest(secure=secure):
+                real, link = self.folder / f"real-{secure}.txt", self.folder / f"link-{secure}.txt"
+                real.write_text("old")
+                link.symlink_to(real)
+                self.answer(QFileDialog, "getSaveFileName", (str(link), ""))
+                e = self.w.new("new")
+                if secure:
+                    self.w.securemode()
+                self.assertTrue(self.w.save())
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(real.read_text(), "new")
+                self.assertEqual((e.path, e.isModified()), (str(real), False))
+
 
 class EncodingTest(FileCase):
     def test_opening_and_saving_keeps_the_encoding(self):
@@ -190,6 +205,51 @@ class EncodingTest(FileCase):
         self.assertEqual(self.path.read_bytes(), b"\xef\xbb\xbfcaf\xc3\xa9")
         e = self.reopen()
         self.assertEqual((e.text(), e.encoding), ("café", "utf-8-sig"))
+
+    def test_changed_save_encoding_counts_as_unsaved(self):
+        e = self.open(b"hi")
+        self.choose.return_value = ("utf-8-sig", True)
+        self.w.encoding()
+        self.assertTrue(e.isModified())
+        self.assertIn("*", self.w.active.tabText(self.w.active.indexOf(e)))
+        e.insertAt("!", 0, 0)
+        e.undo()                                        # the text is as it was, the encoding is not
+        self.assertEqual(e.text(), "hi")
+        self.assertTrue(e.isModified())
+        self.question.return_value = Button.Cancel
+        self.w.closecurrent()
+        self.question.assert_called_once()
+        self.assertIs(self.w.ed(), e)
+        self.w.saveall()
+        self.assertEqual(self.path.read_bytes(), b"\xef\xbb\xbfhi")
+        self.assertFalse(e.isModified())
+        self.assertNotIn("*", self.w.active.tabText(self.w.active.indexOf(e)))
+
+    def test_every_wide_encoding_can_be_reopened(self):
+        self.choose.side_effect = lambda *a: (a[3][a[4]], True)     # accept the suggested encoding
+        for encoding in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            for text in ("hello\n", "caf\u00e9 \u4e00\n", "\u043f\u0440\u0438\u0432\u0435\u0442\r\n\u043c\u0438\u0440\r\n"):
+                with self.subTest(encoding, text=text):
+                    e = self.open(b"")
+                    e.setText(text)
+                    e.encoding = encoding
+                    self.assertTrue(self.w.save())
+                    data = self.path.read_bytes()
+                    e = self.reopen()
+                    self.assertEqual((e.text(), e.encoding), (text, encoding))
+                    self.assertTrue(self.w.save())
+                    self.assertEqual(self.path.read_bytes(), data)
+                    self.w.active.removeTab(self.w.active.currentIndex())
+
+    def test_binary_files_are_still_refused(self):
+        self.choose.side_effect = lambda *a: (a[3][a[4]], True)
+        for data in (b"\x7fELF\x02\x01\x01\x00\x00\x00", b"\x01\x00\x02\x00\x03\x00", b"\x00" * 8, b"a\x00b", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"):
+            with self.subTest(data):
+                self.path.write_bytes(data)
+                self.warning.reset_mock()
+                self.w.load(str(self.path))
+                self.warning.assert_called_once()
+                self.assertNotEqual(self.w.ed().path, str(self.path))
 
     def test_detect_text_encoding(self):
         self.answer(QFileDialog, "getOpenFileName", (str(self.path), ""))
@@ -265,6 +325,31 @@ class BackupTest(FileCase):
             with self.assertRaises(OSError):
                 create_backup(self.path, root, 1)
         self.assertEqual(self.texts(root), ["1 days", "2 days"])
+
+    def test_failed_saves_do_not_use_up_the_limit(self):
+        self.w.settings["backup_keep"] = 2
+        e = self.open(b"one")
+        for text in ("two", "three"):
+            time.sleep(0.05)                            # so the versions have different times
+            e.setText(text)
+            self.assertTrue(self.w.save())
+        self.assertEqual(self.versions(), [b"one", b"two"])
+        e.setText("price: 5 \u20ac")
+        e.encoding = "latin-1"
+        self.assertFalse(self.w.save())
+        e.encoding = "utf-8"
+        with mock.patch("os.replace", side_effect=OSError("disk trouble")):
+            self.assertFalse(self.w.save())
+        self.assertEqual(self.versions(), [b"one", b"two"])
+
+    def test_cleanup_trouble_does_not_fail_the_save(self):
+        self.w.settings["backup_keep"] = 1
+        e = self.open(b"one")
+        e.setText("two")
+        with mock.patch("backups.prune", side_effect=OSError("cannot delete")):
+            self.assertTrue(self.w.save())
+        self.assertEqual(self.path.read_bytes(), b"two")
+        self.assertFalse(e.isModified())
 
     def test_backups_are_private(self):
         root = self.root((1,))
