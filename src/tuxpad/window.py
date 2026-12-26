@@ -5,13 +5,17 @@ import documents as _documents_module
 import appearance as _appearance_module
 import search as _search_module
 import tools as _tools_module
+import spelling as _spelling_module
+import finder as _finder_module
 
 class MainWindow(QMainWindow):
     THEMES = {'TuxPad Classic': ('#edf0f4', '#ffffff', '#202833', '#b8c8db', '#2676c5'), 'TuxPad Modern': ('#f5f7fa', '#ffffff', '#263244', '#dce3eb', '#087f8c'), 'TuxPad Dark': ('#292e36', '#20242b', '#e4e8ee', '#505c6c', '#64b5f6'), 'TuxPad Midnight': ('#17243b', '#101a2c', '#e4efff', '#344b70', '#77baff'), 'TuxPad Retro': ('#d4d0c8', '#ffffff', '#202020', '#a7a7a7', '#000080'), 'TuxPad High Contrast': ('#000000', '#000000', '#ffffff', '#555555', '#ffff00')}
-    DEFAULT_TOOLS = ['File/New', 'File/Open…', 'File/Save', 'File/Save All', '|', 'Edit/Cut', 'Edit/Copy', 'Edit/Paste', 'Edit/Undo', 'Edit/Redo', '|', 'Search/Find / Replace…', 'Search/Replace…', 'Search/Toggle bookmark', '|', 'View/Font size', '|', 'Linux/Open interactive terminal', 'Utilities/Duplicate file finder', 'Utilities/Hex editor', 'Settings/Appearance…']
+    DEFAULT_TOOLS = ['File/New', 'File/Open…', 'File/Save', 'File/Save All', '|', 'Edit/Cut', 'Edit/Copy', 'Edit/Paste', 'Edit/Undo', 'Edit/Redo', '|', 'Edit/Insert date or time', 'Tools/Check spelling…', '|', 'Search/Find / Replace…', 'Search/Replace…', 'Search/Toggle bookmark', '|', 'View/Font size', '|', 'Linux/Open interactive terminal', 'Utilities/Duplicate file finder', 'Utilities/Hex editor', 'Settings/Appearance…', 'Help/Find a function or setting…']
     _base_initialize = _main_window_module._base_initialize
     group = _editor_module.group
     ed = _editor_module.ed
+    tab_menu = _editor_module.tab_menu
+    insert_now = _editor_module.insert_now
     _base_new = _documents_module._base_new
     focus = _editor_module.focus
     _base_label = _documents_module._base_label
@@ -22,6 +26,10 @@ class MainWindow(QMainWindow):
     load = _documents_module.load
     _base_save = _documents_module._base_save
     saveall = _documents_module.saveall
+    ask_name = _documents_module.ask_name
+    set_name = _documents_module.set_name
+    recolor = _documents_module.recolor
+    rename = _documents_module.rename
     confirm = _documents_module.confirm
     closetab = _documents_module.closetab
     closecurrent = _documents_module.closecurrent
@@ -137,5 +145,18 @@ class MainWindow(QMainWindow):
     toolbar_dialog = _appearance_module.toolbar_dialog
     reset_appearance = _appearance_module.reset_appearance
     closeEvent = _appearance_module.closeEvent
+    speller = _spelling_module.speller
+    spelling_on = _spelling_module.spelling_on
+    watch_spelling = _spelling_module.watch_spelling
+    underline = _spelling_module.underline
+    underline_all = _spelling_module.underline_all
+    spelling_menu = _spelling_module.spelling_menu
+    add_word = _spelling_module.add_word
+    ignore_word = _spelling_module.ignore_word
+    set_spelling = _spelling_module.set_spelling
+    spelling_language = _spelling_module.spelling_language
+    own_words = _spelling_module.own_words
+    check_spelling = _spelling_module.check_spelling
+    find_function = _finder_module.find_function
     backup_preferences = _tools_module.backup_preferences
     diagnostics = _tools_module.diagnostics

@@ -207,6 +207,7 @@ h2("What makes TuxPad useful")
 bullet("<b>Tabs.</b> Open as many files as you like. Each one gets its own tab.")
 bullet("<b>Your work is protected.</b> If the computer shuts down or TuxPad closes unexpectedly, your unsaved text comes back the next time you start it. Every time you save over an existing file, TuxPad also keeps the older version.")
 bullet("<b>Easy-to-read code.</b> Program code is colored automatically, and you can change the colors and the theme to suit your eyes.")
+bullet("<b>Spell check.</b> Misspelled words are underlined in red while you type.")
 bullet("<b>Handy tools.</b> Search a whole folder, compare files, tidy up lists, view and edit raw bytes, watch a log file live, and more.")
 bullet("<b>Private.</b> Your text stays on your computer. TuxPad only goes online to look for updates.")
 bullet("<b>Free software.</b> You may use, share and change TuxPad (see chapter 14).")
@@ -217,7 +218,7 @@ h1("2. Installing and starting TuxPad")
 h2("Installing")
 step(f"Download the package file, called <b>tuxpad_{VERSION}_all.deb</b>.")
 step("Double-click it. On most Linux desktops your software installer opens.")
-step("Press <b>Install</b> and type your password when asked. TuxPad installs the extra Qt parts it needs automatically.")
+step("Press <b>Install</b> and type your password when asked. TuxPad installs the extra parts it needs automatically, including the English spelling dictionary.")
 p("If double-clicking does nothing, you can use this one command instead. Open a terminal, then copy and paste:")
 pre(f"sudo apt install ./tuxpad_{VERSION}_all.deb")
 
@@ -242,31 +243,38 @@ show('tour.png')
 caption("TuxPad with two files open. The numbers are explained below.")
 numbers([
     "<b>Menu bar.</b> Every feature is in one of these menus. The table below says what each menu is for.",
-    "<b>Toolbar.</b> One-click buttons for common jobs: New, Open, Save, Save All, Cut, Copy, Paste, Undo, Redo, Find / Replace, Replace, Bookmark, Font size, Terminal, Duplicate file finder, Hex editor and Appearance. Hover the mouse over a button to see its name.",
-    "<b>Tabs.</b> One per open file. A star (*) after the name means the file has changes that are not saved yet. Click the small x to close a tab. You can drag tabs to put them in a different order.",
+    "<b>Toolbar.</b> One-click buttons for common jobs: New, Open, Save, Save All, Cut, Copy, Paste, Undo, Redo, Insert date or time, Check spelling, Find / Replace, Replace, Bookmark, Font size, Terminal, Duplicate file finder, Hex editor, Appearance and Find a function or setting. Hover the mouse over a button to see its name.",
+    "<b>Tabs.</b> One per open file. A star (*) after the name means the file has changes that are not saved yet. Click the small x to close a tab. Right-click a tab to rename it. You can drag tabs to put them in a different order.",
     "<b>Line numbers.</b> The small boxes with a minus sign next to them fold a block of code out of the way. Click one to hide the block, and click again to show it. The numbers grow and shrink with the text.",
     "<b>Editing area.</b> This is where you type. The line you are on is shaded lightly.",
     "<b>Status bar.</b> Shows the line and column you are on, how many lines the file has, its text encoding (utf-8 is the usual one) and where the file is stored.",
 ])
 
+h2("Finding a function or setting", room=330)
+p("If you do not know which menu something is in, press <kbd>Ctrl+Shift+P</kbd>, click the last button on the toolbar (a list with a magnifying glass), or choose <b>Help → Find a function or setting…</b>. Type a word or two. Everyday words such as <i>today</i>, <i>dark</i> or <i>capitals</i> work too, and small typing mistakes are forgiven.")
+show('find-function.png', 330)
+caption("Looking for the date functions.")
+p("The list shows what TuxPad found, which menu it is in and its shortcut. Settings inside a window, such as the toolbar icon size, are listed too. Use the arrow keys to choose one and press <kbd>Enter</kbd>, or double-click it. TuxPad then does it, or opens the window it is in.")
+
 h2("What is in each menu")
+p("Every menu entry has a small picture of what it does. For settings you can switch on and off, a green tick on the picture means <b>on</b>.")
 table(78, [
     ("File",
-     "New, open, save and close files. Also <b>Secure document mode</b> and the <b>Large text file viewer</b>."),
+     "New, open, save, rename and close files. Also <b>Secure document mode</b> and the <b>Large text file viewer</b>."),
     ("Edit",
-     "Undo, copy and paste, plus tools that change your text: change letter case, sort lines, remove duplicate lines, tidy spaces, column editing and Smart paste."),
+     "Undo, copy and paste, insert the date or time, plus tools that change your text: change letter case, sort lines, remove duplicate lines, tidy spaces, column editing and Smart paste."),
     ("Search",
      "Find and replace, go to a line, search many files at once, and bookmarks."),
     ("View",
      "Split the window in two, themes, font, font size, zoom, word wrap, read only, full screen, function list, document overview and live log monitor."),
     ("Tools",
-     "Format JSON, compare two files, change line endings, change the language and the save encoding."),
+     "Check spelling, format JSON, compare two files, change line endings, change the language and the save encoding."),
     ("Encoding",
      "Choose how the file is saved (character set and line endings)."),
     ("Language",
      "Choose which programming or file language is used for coloring."),
     ("Settings",
-     "Appearance, colors, toolbar, word wrap by default, shortcuts, backups, and saving or loading your preferences."),
+     "Appearance, colors, toolbar, word wrap by default, spell check, shortcuts, backups, and saving or loading your preferences."),
     ("Linux",
      "Open the folder, folder tree, command console, Git, terminal and scripts."),
     ("Utilities",
@@ -274,7 +282,7 @@ table(78, [
     ("Macro",
      "Record a set of edits and play them back later."),
     ("Help",
-     "This user guide, the About window, new versions and the diagnostics folder."),
+     "Find a function or setting, this user guide, the About window, new versions and the diagnostics folder."),
 ])
 
 h1("4. Working with files")
@@ -286,6 +294,12 @@ bullet("<b>Save:</b> <kbd>Ctrl+S</kbd>. A new file asks you where to save it and
 bullet("<b>Save under a new name: File → Save As…</b> or <kbd>Ctrl+Shift+S</kbd>. If you pick a link to another file, TuxPad updates that file and keeps the link.")
 bullet("<b>Save every open file: File → Save All</b> or <kbd>Ctrl+Alt+S</kbd>.")
 bullet("<b>Close the current tab:</b> <kbd>Ctrl+W</kbd>. If there are unsaved changes, TuxPad asks whether to <b>Save</b>, <b>Discard</b> or <b>Cancel</b>.")
+h2("Naming and renaming from the tab")
+p("Right-click a tab and choose <b>Rename…</b>, or use <b>File → Rename…</b> for the current tab. Type the new name and press <b>OK</b>.")
+bullet("<b>A document you have not saved yet</b> gets the name on its tab. When you save it, TuxPad suggests that name. The menu says <b>Name…</b> until you have given it one.")
+bullet("<b>A saved file</b> is renamed on your computer too, in the same folder. Changes you have not saved stay in the tab, and the older versions stay with the file.")
+bullet("TuxPad never renames over another file. If the name is taken, it tells you and nothing changes.")
+bullet("If you change the ending, for example from <code>.txt</code> to <code>.py</code>, the coloring changes to match.")
 note("If you open a file that is already open, TuxPad simply takes you to its tab. If a file is not text (a program or a picture, for example), TuxPad says so and does not open it as text. Use the Hex viewer or Hex editor for those (chapter 10).")
 
 h2("Files with strange characters")
@@ -404,12 +418,34 @@ p("<b>Settings → Editor colors</b> asks you to pick the main text color and th
 
 h2("Toolbar")
 p("Choose <b>Settings → Customize toolbar…</b>. Drag items to change their order, use <b>Add</b> to put a menu action on the toolbar, and <b>Remove</b> to take one off. You can also drag the toolbar itself to a different edge of the window.")
-tip("If you customized your toolbar before version 2.6.1, the Font size button is not on it yet. Pick <b>View/Font size</b> from the list in this window and press <b>Add</b>.")
+tip("If you customized your toolbar, buttons that came with a newer version are not on it yet. Pick them from the list in this window and press <b>Add</b>: <b>Edit/Insert date or time</b>, <b>Tools/Check spelling…</b> and <b>Help/Find a function or setting…</b> (new in 2.7.0), and <b>View/Font size</b> (2.6.1).")
 
 h2("Starting over")
 p("<b>Settings → Reset appearance</b> puts back the theme, toolbar, editor colors and syntax colors after asking you to confirm. Your font, its size and your other settings are kept.")
 
 h1("9. Editing tools")
+
+h2("Spell check")
+p("TuxPad checks your spelling while you type and puts a wavy <b>red underline</b> under words it does not know. The word you are still typing is left alone until you finish it or pause.")
+show('spelling.png', 330)
+caption("Right-click an underlined word to see suggestions.")
+bullet("<b>Right-click an underlined word</b> and pick the right spelling at the top of the menu.")
+bullet("<b>Add to my dictionary</b> keeps a word, such as a name, from being underlined again. <b>Ignore for now</b> does so only until you close TuxPad.")
+bullet("<b>Check the whole document:</b> press <kbd>F7</kbd>, click the <b>abc</b> button, or choose <b>Tools → Check spelling…</b>. TuxPad stops at each word it does not know. Pick or type the right word and press <b>Change</b>, or <b>Change all</b> to fix every copy of it from there on.")
+bullet("<b>Turn the underlines off or on:</b> <b>Settings → Check spelling as you type</b>.")
+bullet("<b>Remove a word you added:</b> <b>Settings → My dictionary…</b> shows your words, one on each line.")
+bullet("<b>Another language:</b> <b>Settings → Spell check language…</b> lists the dictionaries on your computer. To add one, install its package with your software installer, for example <code>hunspell-es</code> for Spanish, then start TuxPad again.")
+note("In program code only comments and quoted text are checked. Web addresses, file names, words with numbers in them, short words in capitals and names like TuxPad are skipped everywhere. Tabs that are read only are not checked. Spell check works on your own computer and sends nothing anywhere.")
+
+h2("Date and time")
+p("Click the calendar button on the toolbar, or choose <b>Edit → Insert date or time</b>. Then pick what to insert at the cursor:")
+table(170, [
+    ("Insert date and time", "<kbd>F5</kbd> &nbsp; for example 2026-12-26 14:30:00"),
+    ("Insert date", "<kbd>Shift+F5</kbd> &nbsp; for example 2026-12-26"),
+    ("Insert time", "<kbd>Ctrl+F5</kbd> &nbsp; for example 14:30:00"),
+], after=8)
+
+h2("Changing text")
 p("These all live in the <b>Edit</b> menu. They change the <b>selected text</b>. If nothing is selected, they change the <b>whole file</b>. Each one can be undone with one press of <kbd>Ctrl+Z</kbd>.")
 table(130, [
     ("Letter case",
@@ -419,7 +455,7 @@ table(130, [
     ("Tidying",
      "Trim trailing whitespace, Trim leading whitespace, Tabs to spaces, Spaces to tabs"),
     ("Quick inserts",
-     "Insert date and time. <b>Duplicate Line</b> <kbd>Ctrl+D</kbd> copies the current line below itself."),
+     "<b>Duplicate Line</b> <kbd>Ctrl+D</kbd> copies the current line below itself."),
     ("Tools menu and Utilities menu",
      "<b>Format JSON</b> and <b>Format XML</b> tidy up data files. <b>Base64</b> and <b>URL</b> encode and decode text."),
 ])
@@ -504,7 +540,7 @@ h2("Where TuxPad keeps things")
 p("All of it stays on your computer, in your own home folder:")
 table(185, [
     ("<code>~/.local/share/tuxpad/</code>",
-     "Your recovery copy and font (<code>session.json</code>, and <code>session-….json</code> for extra windows), your settings (<code>preferences.json</code>), your choice about new versions (<code>updates.json</code>) and older file versions (<code>versions</code>)."),
+     "Your recovery copy and font (<code>session.json</code>, and <code>session-….json</code> for extra windows), your settings (<code>preferences.json</code>), your choice about new versions (<code>updates.json</code>) and older file versions (<code>versions</code>). Words you added to the spell check are in <code>dictionary.txt</code>."),
     ("<code>~/.local/state/tuxpad/logs/</code>",
      "A diagnostic log that records problems. Open it from <b>Help → Diagnostics: open log folder</b>. It is useful if you ever need to report a bug."),
     ("<code>~/.config/tuxpad/about.json</code>",
@@ -538,6 +574,12 @@ table(175, [
      "<code>F3</code>"),
     ("Go to line",
      "<code>Ctrl+G</code>"),
+    ("Check spelling",
+     "<code>F7</code>"),
+    ("Insert date and time / date / time",
+     "<code>F5 / Shift+F5 / Ctrl+F5</code>"),
+    ("Find a function or setting",
+     "<code>Ctrl+Shift+P</code>"),
     ("Find in files",
      "<code>Ctrl+Shift+F</code>"),
     ("Toggle bookmark",
@@ -564,6 +606,8 @@ question("Word wrap turns off every time I open a file.",
          "Tick <b>Settings → Word wrap by default</b>. TuxPad remembers it, so wrapping is on every time you start TuxPad. Untick it to turn it off again.")
 question("Syntax colors says to select a language first.",
          "The file has no language yet. Choose <b>Language → Select language</b>.")
+question("Correct words are underlined in red.",
+         "Right-click the word and add it to your dictionary. If nearly every word is underlined, choose the right language in <b>Settings → Spell check language…</b>.")
 question("I closed TuxPad and forgot to save.",
          "Start TuxPad again. Unsaved tabs come back automatically. Tabs in Secure document mode do not.")
 question("I saved over something by mistake.",

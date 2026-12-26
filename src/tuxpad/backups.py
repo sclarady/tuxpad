@@ -4,11 +4,23 @@ from contextlib import contextmanager
 import hashlib, shutil, tempfile, os, datetime
 from diagnostics import logger
 
+def backup_folder(path, root):
+    return root / hashlib.sha256(str(Path(path).resolve()).encode()).hexdigest()
+
+def move_backups(old, new, root):
+    """Keep the older versions of a file with it after it is renamed."""
+    source, target = backup_folder(old, root), backup_folder(new, root)
+    if source.is_dir():
+        target.mkdir(parents=True, exist_ok=True, mode=0o700)
+        for f in source.iterdir():
+            os.replace(f, target / f.name)
+        source.rmdir()
+
 def create_backup(path, root, keep=0):
     path = Path(path)
     if not path.is_file():
         return
-    folder = root / hashlib.sha256(str(path.resolve()).encode()).hexdigest()
+    folder = backup_folder(path, root)
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd, tmp = tempfile.mkstemp(dir=folder, prefix=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-'))
     os.close(fd)

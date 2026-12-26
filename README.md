@@ -13,6 +13,8 @@ TuxPad is free software, released under the GNU General Public License, version 
 - **Tabbed editing with split panes**: move tabs between panes and drag files in to open them
 - **Syntax highlighting** powered by Scintilla (Python, Bash, JSON, XML, HTML, CSS, JavaScript, C/C++, SQL, Markdown, YAML and more)
 - **Readable colors by default**: syntax colors that are hard to see on your background are brightened (or darkened) automatically, and every token color can be changed in **Settings → Syntax colors…**
+- **Spell check as you type**: misspelled words get a red underline, with suggestions on right-click
+- **Find a function or setting**: press **Ctrl+Shift+P** and type what you want to do
 - **Session recovery**: unsaved work is snapshotted regularly and restored after a crash
 - **Safe saving**: atomic writes that keep file permissions, plus a version backup on every save
 - **Encoding and line-ending control**: UTF-8, UTF-16, cp1252 and Latin-1; convert between LF, CRLF and CR
@@ -23,7 +25,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.6.2_all.deb
+sudo apt install ./tuxpad_2.7.0_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -32,6 +34,7 @@ This pulls in the dependencies automatically:
 - `python3-pyqt6`
 - `python3-pyqt6.qsci`
 - `python3-pyqt6.qtsvg`
+- `python3-enchant` and a spelling dictionary (`hunspell-en-us`, unless you already have another one); `aspell-en` is recommended for better suggestions
 
 Launch it from your application menu (Utility / Text Editor) or run:
 
@@ -51,6 +54,7 @@ sudo apt remove tuxpad
 
 ### Editing
 
+- Spell check while you type and for the whole document (see [Spell check](#spell-check))
 - Multiple selections, column (rectangular) selection and column insert
 - Bookmarks with next / previous, clear, and copy of bookmarked lines
 - Macro recording and playback
@@ -60,7 +64,7 @@ sudo apt remove tuxpad
 - Code folding, word wrap, zoom, show whitespace and line endings, full screen, read-only mode
 - Case conversion, tabs to spaces (and back)
 - Line tools: sort, reverse, remove duplicate or blank lines, trim whitespace, join lines
-- Insert date and time
+- Insert the date, the time or both, from the toolbar or with **F5**, **Shift+F5** and **Ctrl+F5**
 
 ### Search
 
@@ -70,6 +74,7 @@ sudo apt remove tuxpad
 
 ### Files and viewing
 
+- Name or rename a document by right-clicking its tab. A saved file is renamed on disk too, never over another file, and its older versions stay with it
 - Side-by-side compare of two files
 - Hex viewer and hex editor
 - Large-file viewer
@@ -99,6 +104,8 @@ sudo apt remove tuxpad
 
 ### Appearance and settings
 
+- **Find a function or setting**: search every menu entry and setting by name, everyday word or near-miss spelling, and run it from the list
+- A picture for every menu entry that shows what it does; a green tick on it means an on/off setting is on
 - Six built-in themes, configurable icon size and labels
 - Customizable toolbar
 - **Word wrap by default**: turn wrapping on once and it stays on every time you start TuxPad
@@ -107,6 +114,16 @@ sudo apt remove tuxpad
 - Editable keyboard shortcuts (shortcut mapper)
 - Import, export and backup of preferences
 - Reset appearance to undo theme, toolbar and color changes
+
+## Spell check
+
+- Words that are not in the dictionary get a red underline as you type. Turn this off or on with **Settings → Check spelling as you type**.
+- Right-click an underlined word for suggestions, to add it to your dictionary, or to ignore it until TuxPad closes.
+- **Tools → Check spelling…** (**F7**) goes through the whole document.
+- **Settings → Spell check language…** lists the dictionaries installed on your computer. Install another one with its package, for example `sudo apt install hunspell-es`.
+- **Settings → My dictionary…** shows the words you added, so you can change or remove them.
+- In program code only comments and quoted text are checked. Web addresses, file names, words with digits, short words in capitals and names like TuxPad are skipped, and so are read-only tabs.
+- It works offline: your text is never sent anywhere.
 
 ## Syntax colors
 
@@ -155,6 +172,7 @@ Your text stays on your computer. TuxPad only goes online by itself to ask GitHu
 | `~/.local/share/tuxpad/session-*.json` | The same, for each extra window open at the same time |
 | `~/.local/share/tuxpad/versions/` | Copies of each file taken before it is saved over |
 | `~/.local/share/tuxpad/updates.json` | When it last looked for a new version, and your choice about it |
+| `~/.local/share/tuxpad/dictionary.txt` | Words you added to the spell check |
 | `~/.local/share/tuxpad/preferences.json` | Your settings, including colors, theme, toolbar and shortcuts |
 | `~/.local/state/tuxpad/logs/` | Diagnostic log (rotating, 1 MB x 4); open it from **Help → Diagnostics** |
 | `~/.config/tuxpad/about.json` | Optional overrides for **Help → About TuxPad** (description, developer, copyright, website) |
@@ -179,6 +197,9 @@ If you are upgrading from ClearPad, TuxPad copies your previous session on first
 | Find next | F3 |
 | Find in files | Ctrl+Shift+F |
 | Go to line | Ctrl+G |
+| Check spelling | F7 |
+| Insert date and time / date / time | F5 / Shift+F5 / Ctrl+F5 |
+| Find a function or setting | Ctrl+Shift+P |
 | Toggle / next / previous bookmark | Ctrl+F2 / F2 / Shift+F2 |
 | Zoom in / out | Ctrl++ / Ctrl+- |
 | Full screen | F11 |
@@ -223,7 +244,7 @@ TuxPad-User-Guide.pdf, TuxPad-GPLv3-License.pdf, LICENSE
 
 To change the user guide, edit the text in `guide/build_guide.py` and run `python3 guide/build_guide.py` (needs `python3-reportlab` and the DejaVu fonts). It takes the version number from `src/tuxpad/version.py` and writes `TuxPad-User-Guide.pdf`. If TuxPad's window looks different, run `python3 guide/take_screenshots.py` first. Then build the package, so that **F1** opens the new guide.
 
-To build the package yourself, run `./build-deb.sh` in the repository folder. It needs `dpkg-deb` and writes `tuxpad_<version>_all.deb` next to the script. To run TuxPad straight from the source without installing it, use `python3 src/tuxpad/tuxpad.py` (needs `python3-pyqt6`, `python3-pyqt6.qsci` and `python3-pyqt6.qtsvg`).
+To build the package yourself, run `./build-deb.sh` in the repository folder. It needs `dpkg-deb` and writes `tuxpad_<version>_all.deb` next to the script. To run TuxPad straight from the source without installing it, use `python3 src/tuxpad/tuxpad.py` (needs `python3-pyqt6`, `python3-pyqt6.qsci` and `python3-pyqt6.qtsvg`, plus `python3-enchant` for spell check).
 
 ## Source layout
 
@@ -237,9 +258,12 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `window.py` | `MainWindow` class that assembles the modules below |
 | `main_window.py` | Core menus, toolbar actions and startup |
 | `editor.py` | Editor tabs and groups, syntax, encoding, line endings, transforms, workspace, shortcuts and preferences |
-| `documents.py` | Open, save, close, session snapshots and recovery, version history, secure mode |
+| `documents.py` | Open, save, rename, close, session snapshots and recovery, version history, secure mode |
 | `sessions.py` | Gives each open window its own session file, and finds the ones left by closed windows |
 | `search.py` | Find / replace, find in files, bookmarks, regex tester, replace on disk |
+| `spelling.py` | Spell check: underlines, suggestions, whole-document check, own dictionary |
+| `finder.py` | The search for functions and settings, and the everyday words it knows |
+| `icons.py` | The drawings for the toolbar and menus, and which entry uses which |
 | `appearance.py` | Themes, toolbar, editor colors, **syntax colors and contrast handling** |
 | `tools.py` | Console, Git, hex tools, duplicate finder, macros, batch rename, CSV, log monitor, backups, About |
 | `backups.py` | Version backup creation and optional retention |
@@ -248,6 +272,16 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `updates.py` | The check for a new version |
 
 ## Changelog
+
+### 2.7.0
+
+- **Spell check.** Misspelled words are underlined in red as you type. Right-click one for suggestions, or press **F7** to check the whole document. You can add your own words and choose the language.
+- **Rename from the tab.** Right-click a tab to name a new document or rename a saved file. Also in **File → Rename…**.
+- **Find a function or setting** with **Ctrl+Shift+P**, the new toolbar button or the Help menu.
+- **Insert the date, the time or both** from a new toolbar button, or with **Shift+F5**, **Ctrl+F5** and **F5**. The cursor now ends up after the inserted text.
+- Every menu entry now has a picture that shows what it does. Many had a plain sheet of paper before. On/off settings now show a green tick while they are on.
+- If you have customized your toolbar, add the new buttons with **Settings → Customize toolbar…**.
+- New shortcuts never take over a key you have given to something else.
 
 ### 2.6.2
 

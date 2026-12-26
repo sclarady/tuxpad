@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / 'guide/images'
 sys.path.insert(0, str(ROOT / 'src/tuxpad'))
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
+from PyQt6.QtCore import QPoint, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QLineEdit, QMenu
 
 import tools
 import updates
@@ -63,10 +63,18 @@ if __name__ == "__main__":
     todo.add("Water the plants")
     show(todo)
 '''
+LETTER = '''Dear Maria,
+
+I have a suprise for you! We are coming to visit on Saturday.
+I am realy looking forward to it.
+
+See you soon,
+Sam
+'''
 SHOPPING = 'Shopping list\n- coffee\n- oat milk\n- printer filament (PLA, black)\n- batteries (AA)\n- stamps\n'
 
 # Where the numbered spots go on the first picture.
-SPOTS = [(760, 11), (820, 42), (640, 84), (14, 330), (900, 380), (900, 623)]
+SPOTS = [(760, 11), (948, 42), (640, 84), (14, 330), (900, 380), (900, 623)]
 
 
 def settle():
@@ -132,6 +140,48 @@ window.movesplit()
 window.split.setSizes([520, 520])
 settle()
 save(window.grab(), 'split-view.png')
+
+
+def with_menu(menu, at):
+    """The window with a menu open, as it looks on screen."""
+    menu.popup(window.mapToGlobal(at))
+    settle()
+    picture = window.grab()
+    painter = QPainter(picture)
+    painter.drawPixmap(at, menu.grab())
+    painter.end()
+    menu.close()
+    return picture
+
+
+def grab_dialog(open_it, name, prepare=lambda dialog: None):
+    def grab():
+        dialog = app.activeModalWidget()
+        prepare(dialog)
+        settle()
+        save(dialog.grab(), name)
+        dialog.reject()
+    QTimer.singleShot(300, grab)
+    open_it()
+
+
+# Spell check, the tab menu and the function search
+window.resize(760, 420)
+window.new(LETTER, '/home/demo/Documents/letter.txt')
+letter = window.ed()
+letter.setFocus()
+window.split.setSizes([0, 760])
+settle()
+window.underline(letter)
+position = letter.positionFromLineIndex(2, 12)
+menu = QMenu(window)
+for label in ('Undo', 'Redo', 'Cut'):
+    menu.addAction(label).setEnabled(False)
+window.spelling_menu(letter, menu, position)
+corner = letter.mapTo(window, QPoint(letter.SendScintilla(letter.SCI_POINTXFROMPOSITION, 0, position), letter.SendScintilla(letter.SCI_POINTYFROMPOSITION, 0, position) + 18))
+save(with_menu(menu, corner), 'spelling.png')
+grab_dialog(window.check_spelling, 'check-spelling.png')
+grab_dialog(window.find_function, 'find-function.png', lambda dialog: dialog.findChild(QLineEdit).setText('date'))
 
 
 def grab_about():
