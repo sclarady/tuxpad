@@ -1,10 +1,28 @@
 """TuxPad documents operations."""
 from common import *
 import sessions
+from PyQt6.QtCore import pyqtSignal
 
 class Editor(Qsci.QsciScintilla):
     """An editor that can be marked as unsaved. QScintilla itself ignores setModified(True)."""
     unsaved = False
+    name = None         # what the user called a document that is not saved yet
+    resized = pyqtSignal()
+    look_again = staticmethod(lambda: None)     # set by watch_spelling
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self.resized.emit()
+
+    def contextMenuEvent(self, ev):
+        menu = self.createStandardContextMenu()
+        if ev.reason() == ev.Reason.Keyboard:
+            position = self.SendScintilla(self.SCI_GETCURRENTPOS)
+        else:
+            position = self.SendScintilla(self.SCI_POSITIONFROMPOINTCLOSE, ev.pos().x(), ev.pos().y())
+        self.window().spelling_menu(self, menu, position)
+        menu.exec(ev.globalPos())
+        menu.deleteLater()
 
     def isModified(self):
         return self.unsaved or super().isModified()
@@ -47,10 +65,13 @@ def _base_new(self, text='', path=None, encoding='utf-8', modified=False, group=
     self.label(t, e)
     return e
 
+def title(e):
+    return Path(e.path).name if e.path else e.name or 'Untitled'
+
 def _base_label(self, t, e):
     i = t.indexOf(e)
     if i >= 0:
-        t.setTabText(i, (Path(e.path).name if e.path else 'Untitled') + (' *' if e.isModified() else ''))
+        t.setTabText(i, title(e).replace('&', '&&') + (' *' if e.isModified() else ''))
         t.setTabToolTip(i, e.path or 'Unsaved document')
     self.status()
 
@@ -106,7 +127,7 @@ def _base_save(self, asnew=False, e=None):
         return True
     p = e.path
     if asnew or not p:
-        p, _ = QFileDialog.getSaveFileName(self, 'Save file', p or '')
+        p, _ = QFileDialog.getSaveFileName(self, 'Save file', p or e.name or '')
     if not p:
         return False
     try:
@@ -114,6 +135,7 @@ def _base_save(self, asnew=False, e=None):
         with self.backup(p):
             atomic(p, e.text(), e.encoding)
         e.path = p
+        e.name = None
         e.setModified(False)
         self.label(next((t for t in self.groups if t.indexOf(e) >= 0)), e)
         return True
@@ -121,6 +143,86 @@ def _base_save(self, asnew=False, e=None):
         logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
         QMessageBox.warning(self, 'Save failed', str(ex))
         return False
+
+def ask_name(self, name):
+    """Ask for a new name, with the part before the extension selected. None if cancelled."""
+    d = QInputDialog(self)
+    d.setWindowTitle('Rename')
+    d.setLabelText('Name of this document')
+    d.setTextValue(name)
+    d.resize(420, d.height())
+    box = d.findChild(QLineEdit)
+    if box:
+        QTimer.singleShot(0, lambda: box.setSelection(0, len(Path(name).stem)))
+    return d.textValue().strip() if d.exec() else None
+
+def set_name(self, e, name):
+    """Name a document that has not been saved yet."""
+    self.recolor(e, title(e), name)
+    e.name = name
+    self.label(next(t for t in self.groups if t.indexOf(e) >= 0), e)
+
+def recolor(self, e, old, new):
+    """Follow a changed file extension with the matching language."""
+    before, after = (LEX.get(Path(n).suffix.lower()) for n in (old, new))
+    if before != after:
+        self.setlexer(e, after)
+
+def move_file(old, new):
+    """Rename a file without ever replacing another one."""
+    try:
+        os.link(old, new, follow_symlinks=False)
+    except FileExistsError:
+        if not os.path.samefile(old, new):
+            raise
+        os.rename(old, new)     # the same file on a disk that ignores capitals
+        return
+    except FileNotFoundError:
+        raise
+    except OSError:             # a disk without hard links, such as a USB stick
+        if os.path.lexists(new) and not os.path.samefile(old, new):
+            raise FileExistsError(new)
+        os.rename(old, new)
+        return
+    try:
+        os.unlink(old)
+    except OSError:
+        os.unlink(new)
+        raise
+
+def rename(self, e=None):
+    """Rename the file of a saved document, or name one that is not saved yet."""
+    e = e or self.ed()
+    if not e:
+        return
+    old = title(e)
+    name = self.ask_name(old)
+    if not name or name == old:
+        return
+    if '/' in name or '\x00' in name or name in ('.', '..'):
+        return QMessageBox.warning(self, 'Rename', 'A name cannot contain a slash (/) or be just dots.')
+    if not e.path:
+        self.set_name(e, name)
+        return self.snapshot()
+    source, target = Path(e.path), Path(e.path).with_name(name)
+    try:
+        move_file(source, target)
+    except FileExistsError:
+        return QMessageBox.warning(self, 'Rename', f'There is already a file called {name} in this folder. Choose another name.')
+    except FileNotFoundError:
+        return QMessageBox.warning(self, 'Rename', f'{source} is no longer there, so it cannot be renamed. Use Save As to save this document again.')
+    except OSError as ex:
+        logger.error('Rename failed', exc_info=True)
+        return QMessageBox.warning(self, 'Rename', str(ex))
+    try:
+        from backups import move_backups
+        move_backups(source, target, ROOT / 'versions')
+    except OSError:
+        logger.error('Older versions could not follow the renamed file', exc_info=True)
+    e.path = str(target)
+    self.recolor(e, old, name)
+    self.label(next(t for t in self.groups if t.indexOf(e) >= 0), e)
+    self.snapshot()
 
 def saveall(self):
     for t in self.groups:
@@ -132,7 +234,7 @@ def saveall(self):
 def confirm(self, e):
     if not e.isModified():
         return True
-    r = QMessageBox.question(self, 'Unsaved changes', f"Save {e.path or 'Untitled'}?", QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel)
+    r = QMessageBox.question(self, 'Unsaved changes', f"Save {e.path or title(e)}?", QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel)
     return self.save(e=e) if r == QMessageBox.StandardButton.Save else r == QMessageBox.StandardButton.Discard
 
 def closetab(self, t, i):
@@ -156,7 +258,7 @@ def _base_snapshot(self):
 
 def read_session(path):
     d = json.loads(path.read_text())
-    return d, [(a['path'], a['encoding'], a['text'], a['modified']) for a in d['tabs']]
+    return d, [(a['path'], a['encoding'], a['text'], a['modified'], a.get('name')) for a in d['tabs']]
 
 def restore(self):
     self.session = sessions.start()
@@ -186,11 +288,13 @@ def restore(self):
             old.remove() if saved else old.release()
 
 def restore_tabs(self, tabs):
-    for path, encoding, text, modified in tabs:
+    for path, encoding, text, modified, name in tabs:
         if text is None and path:
             self.load(path)
         else:
-            self.new(text or '', path, encoding, modified)
+            e = self.new(text or '', path, encoding, modified)
+            if name and not path:
+                self.set_name(e, name)
 
 def _base_closeEvent(self, event):
     self.snapshot()
@@ -234,6 +338,7 @@ def _navigation_new(self, *args, **kwargs):
 def new(self, *a, **kw):
     e = self._navigation_new(*a, **kw)
     e.SCN_MODIFIED.connect(lambda *args: self.capture(e, *args))
+    self.watch_spelling(e)
     return e
 
 def securemode(self):
@@ -254,7 +359,7 @@ def snapshot(self):
     if not self.session:
         return False
     try:
-        atomic(self.session.path, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)] if e not in self.secure]}))
+        atomic(self.session.path, json.dumps({'dark': self.dark, 'font': self.font.toString(), 'tabs': [{'path': e.path, 'name': e.name, 'encoding': e.encoding, 'text': e.text() if e.isModified() or not e.path else None, 'modified': e.isModified()} for t in self.groups for i in range(t.count()) for e in [t.widget(i)] if e not in self.secure]}))
         return True
     except Exception as ex:
         logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
@@ -267,13 +372,14 @@ def save(self, asnew=False, e=None):
         return self._base_save(asnew, e)
     p = e.path
     if asnew or not p:
-        p, _ = QFileDialog.getSaveFileName(self, 'Save secure document', p or '')
+        p, _ = QFileDialog.getSaveFileName(self, 'Save secure document', p or e.name or '')
     if not p:
         return False
     try:
         p = str(Path(p).resolve())
         atomic(p, e.text(), e.encoding)
         e.path = p
+        e.name = None
         e.setModified(False)
         return True
     except Exception as ex:

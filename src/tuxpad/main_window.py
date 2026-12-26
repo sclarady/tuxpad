@@ -25,7 +25,7 @@ def _base_initialize(self):
             a.setShortcut(QKeySequence(key))
         if toolbar:
             self.bar.addAction(a)
-    for label, fn, key in [('New', lambda: self.new(), 'Ctrl+N'), ('Open…', self.open, 'Ctrl+O'), ('Save', lambda: self.save(), 'Ctrl+S'), ('Save As…', lambda: self.save(True), 'Ctrl+Shift+S'), ('Save All', self.saveall, 'Ctrl+Alt+S'), ('Close Tab', self.closecurrent, 'Ctrl+W'), ('Exit', self.close, 'Ctrl+Q')]:
+    for label, fn, key in [('New', lambda: self.new(), 'Ctrl+N'), ('Open…', self.open, 'Ctrl+O'), ('Save', lambda: self.save(), 'Ctrl+S'), ('Save As…', lambda: self.save(True), 'Ctrl+Shift+S'), ('Save All', self.saveall, 'Ctrl+Alt+S'), ('Rename…', lambda: self.rename(), None), ('Close Tab', self.closecurrent, 'Ctrl+W'), ('Exit', self.close, 'Ctrl+Q')]:
         act('&File', label, fn, key, label in ['New', 'Open…', 'Save'])
     for label, method, key in [('Undo', 'undo', 'Ctrl+Z'), ('Redo', 'redo', 'Ctrl+Y'), ('Cut', 'cut', 'Ctrl+X'), ('Copy', 'copy', 'Ctrl+C'), ('Paste', 'paste', 'Ctrl+V'), ('Select All', 'selectAll', 'Ctrl+A'), ('Duplicate Line', 'duplicateLine', 'Ctrl+D')]:
         act('&Edit', label, lambda checked=False, m=method: getattr(self.ed(), m)() if self.ed() else None, key)
@@ -40,6 +40,7 @@ def _base_initialize(self):
     act('&View', 'Zoom In', lambda: self.ed().zoomIn(), 'Ctrl++')
     act('&View', 'Zoom Out', lambda: self.ed().zoomOut(), 'Ctrl+-')
     act('&View', 'Toggle Word Wrap', self.wrap)
+    act('&Tools', 'Check spelling…', self.check_spelling, 'F7')
     act('&Tools', 'Format JSON', self.formatjson)
     act('&Tools', 'Compare Two Files…', self.compare)
     act('&Tools', 'Convert to LF', lambda: self.eol(2))
@@ -92,11 +93,13 @@ def _utilities_initialize(self):
     self.setWindowTitle(TITLE)
     menus = {a.text().replace('&', ''): a.menu() for a in self.menuBar().actions()}
     menus['Help'] = self.menuBar().addMenu('Help')
-    for m, n, f in [('View', 'Document overview', self.overview), ('View', 'Live log monitor', self.logmonitor), ('File', 'Large text file viewer', self.largeview), ('Utilities', 'File metadata', self.metadata), ('Utilities', 'CSV viewer / editor', self.csv_editor), ('Utilities', 'Hex editor', self.hexedit), ('Utilities', 'Detect text encoding', self.detect_encoding), ('Linux', 'Saved command library', self.commands), ('Settings', 'Backup manager', self.backup_manager), ('Help', 'User guide (PDF)', self.userguide), ('Help', 'About TuxPad', self.about)]:
+    for m, n, f in [('View', 'Document overview', self.overview), ('View', 'Live log monitor', self.logmonitor), ('File', 'Large text file viewer', self.largeview), ('Utilities', 'File metadata', self.metadata), ('Utilities', 'CSV viewer / editor', self.csv_editor), ('Utilities', 'Hex editor', self.hexedit), ('Utilities', 'Detect text encoding', self.detect_encoding), ('Linux', 'Saved command library', self.commands), ('Settings', 'Backup manager', self.backup_manager), ('Help', 'Find a function or setting…', self.find_function), ('Help', 'User guide (PDF)', self.userguide), ('Help', 'About TuxPad', self.about)]:
         action = menus[m].addAction(n)
         action.triggered.connect(lambda checked=False, f=f: f())
         if n == 'User guide (PDF)':
             action.setShortcut(QKeySequence('F1'))
+        if n == 'Find a function or setting…':
+            action.setShortcut(QKeySequence('Ctrl+Shift+P'))
     self.applyprefs()
 
 def _updates_initialize(self):

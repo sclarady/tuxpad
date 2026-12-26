@@ -5,6 +5,7 @@ from PyQt6.QtCore import pyqtSignal, QEvent
 class _Tabs(QTabWidget):
     """Tab widget with a "+" button just after the last tab; double-click on empty tab-strip space opens a new tab."""
     newRequested = pyqtSignal()
+    menuRequested = pyqtSignal(int, object)
 
     def __init__(self):
         super().__init__()
@@ -21,6 +22,13 @@ class _Tabs(QTabWidget):
         self.plus.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.plus.clicked.connect(self.newRequested.emit)
         self.tabBar().installEventFilter(self)
+        self.tabBar().setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tabBar().customContextMenuRequested.connect(self.ask_menu)
+
+    def ask_menu(self, pos):
+        index = self.tabBar().tabAt(pos)
+        if index >= 0:
+            self.menuRequested.emit(index, self.tabBar().mapToGlobal(pos))
 
     def place_plus(self):
         bar = self.tabBar()
@@ -70,7 +78,17 @@ def group(self):
     t.tabCloseRequested.connect(lambda i: self.closetab(t, i))
     t.currentChanged.connect(lambda i: self.focus(t))
     t.newRequested.connect(lambda: (self.focus(t), self.new(group=t)))
+    t.menuRequested.connect(lambda i, where: self.tab_menu(t, i, where))
     return t
+
+def tab_menu(self, t, i, where):
+    """The menu for a right-click on a tab."""
+    e = t.widget(i)
+    menu = QMenu(self)
+    rename = menu.addAction(self.icon('rename'), 'Rename…' if e.path or e.name else 'Name…')
+    rename.triggered.connect(lambda checked=False: self.rename(e))
+    menu.exec(where)
+    menu.deleteLater()
 
 def ed(self):
     return self.active.currentWidget()
@@ -91,6 +109,7 @@ def setlexer(self, e, name):
     e.setLexer(lex)
     e.lex = lex
     self.painteditor(e)
+    e.look_again()
 
 def movesplit(self):
     e = self.ed()
@@ -238,7 +257,11 @@ def extra_menus(self):
         add('Edit', label, lambda fn=fn: self.transform(fn))
     for label, fn in [('Sort ascending', sorted), ('Sort descending', lambda x: sorted(x, reverse=True)), ('Reverse lines', lambda x: x[::-1]), ('Remove duplicate lines', lambda x: list(dict.fromkeys(x))), ('Remove empty lines', lambda x: [v for v in x if v]), ('Remove blank lines', lambda x: [v for v in x if v.strip()]), ('Trim trailing whitespace', lambda x: [v.rstrip() for v in x]), ('Trim leading whitespace', lambda x: [v.lstrip() for v in x]), ('Join lines', lambda x: [' '.join(x)])]:
         add('Edit', label, lines(fn))
-    add('Edit', 'Insert date and time', lambda: self.ed().insert(datetime.datetime.now().isoformat(sep=' ', timespec='seconds')))
+    self.datemenu = menus['Edit'].addMenu('Insert date or time')
+    for label, form, key in [('Insert date and time', '%Y-%m-%d %H:%M:%S', 'F5'), ('Insert date', '%Y-%m-%d', 'Shift+F5'), ('Insert time', '%H:%M:%S', 'Ctrl+F5')]:
+        a = self.datemenu.addAction(label)
+        a.setShortcut(QKeySequence(key))
+        a.triggered.connect(lambda checked=False, form=form: self.insert_now(form))
     add('Search', 'Find in open documents', lambda: self.search_many(False))
     add('Search', 'Find in files', lambda: self.search_many(True), 'Ctrl+Shift+F')
     add('View', 'Show whitespace', lambda: self.ed().setWhitespaceVisibility(Qsci.QsciScintilla.WhitespaceVisibility.WsInvisible if self.ed().whitespaceVisibility() != Qsci.QsciScintilla.WhitespaceVisibility.WsInvisible else Qsci.QsciScintilla.WhitespaceVisibility.WsVisible))
@@ -270,6 +293,12 @@ def extra_menus(self):
     add('Utilities', 'URL encode', lambda: self.transform(lambda s: urllib.parse.quote(s, safe='')))
     add('Utilities', 'URL decode', lambda: self.transform(urllib.parse.unquote))
     add('Utilities', 'Hex file viewer', self.hexview)
+
+def insert_now(self, form):
+    """Type the date or time at the cursor, over any selected text."""
+    e = self.ed()
+    if e and not e.isReadOnly():
+        e.replaceSelectedText(datetime.datetime.now().strftime(form))
 
 def transform(self, fn):
     e = self.ed()
@@ -400,12 +429,23 @@ def functions(self):
     self.dock('Function list (current snapshot)', w, Qt.DockWidgetArea.RightDockWidgetArea)
 
 def actionsmap(self):
-    return {m.text().replace('&', '') + '/' + a.text().replace('&', ''): a for m in self.menuBar().actions() if m.menu() for a in m.menu().actions() if a.text()}
+    found = {}
+    for m in self.menuBar().actions():
+        for a in m.menu().actions() if m.menu() else []:
+            if a.text():
+                found[m.text().replace('&', '') + '/' + a.text().replace('&', '')] = a
+            if a.menu() is self.datemenu:
+                found.update({'Edit/' + inner.text(): inner for inner in self.datemenu.actions()})
+    return found
 
 def _navigation_applyprefs(self):
-    for k, v in self.settings.get('shortcuts', {}).items():
-        if k in self.actionsmap():
-            self.actionsmap()[k].setShortcut(QKeySequence(v))
+    actions = self.actionsmap()
+    mine = {k: QKeySequence(v) for k, v in self.settings.get('shortcuts', {}).items() if k in actions}
+    for k, a in actions.items():
+        if k in mine:
+            a.setShortcut(mine[k])
+        elif not a.shortcut().isEmpty() and a.shortcut() in mine.values():
+            a.setShortcut(QKeySequence())       # a key the user gave to something else; two owners would block both
     for t in self.groups:
         for i in range(t.count()):
             self.applycolors(t.widget(i))
@@ -440,10 +480,12 @@ def importprefs(self):
             d = json.loads(Path(p).read_text())
             assert isinstance(d, dict) and isinstance(d.get('shortcuts', {}), dict)
             assert all((isinstance(v, str) for v in d.get('shortcuts', {}).values()))
-            assert all((isinstance(d.get(k, ''), str) for k in ['foreground', 'background']))
+            assert all((isinstance(d.get(k, ''), str) for k in ['foreground', 'background', 'spelling_language']))
             self.settings = d
             self.applyprefs()
             self.persist()
+            self.speller().use(d.get('spelling_language', ''))
+            self.underline_all()
         except Exception as ex:
             logger.error('Handled exception in %s', sys._getframe().f_code.co_name, exc_info=True)
             QMessageBox.warning(self, 'Preferences', str(ex))
