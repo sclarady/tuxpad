@@ -232,7 +232,7 @@ p("To update, install the newer package file the same way. Your settings, recove
 
 h2("Hearing about new versions")
 p("At most once a day, TuxPad looks up the number of the newest version on GitHub. If yours is older, a bar appears below the toolbar.")
-bullet("<b>Download</b> opens the download page in your web browser. TuxPad never downloads or installs anything by itself.")
+bullet("<b>Update now</b> downloads the new version, checks it, asks for your password and installs it. Then you can restart TuxPad. Nothing is installed until you click it.")
 bullet("<b>Skip this version</b> hides the bar until an even newer version comes out.")
 bullet("To look right now, choose <b>Help → Check for a new version</b>.")
 bullet("To turn the notices and the daily check off, untick <b>Help → Tell me about new versions</b>.")

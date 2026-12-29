@@ -25,7 +25,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.7.0_all.deb
+sudo apt install ./tuxpad_2.7.1_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -164,7 +164,7 @@ Empty values fall back to the built-in ones. Only `http://` and `https://` websi
 
 ## Data and privacy
 
-Your text stays on your computer. TuxPad only goes online by itself to ask GitHub for the number of the newest version, at most once a day. Nothing about you or your files is sent, and nothing is ever installed by itself. Turn it off with **Help → Tell me about new versions**.
+Your text stays on your computer. TuxPad only goes online by itself to ask GitHub for the number of the newest version, at most once a day. Nothing about you or your files is sent, and nothing is installed until you click **Update now**. Turn it off with **Help → Tell me about new versions**.
 
 | Path | Contents |
 | --- | --- |
@@ -270,8 +270,13 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `terminal.py` | Launches whichever supported terminal is installed |
 | `diagnostics.py` | Rotating log file |
 | `updates.py` | The check for a new version |
+| `update_now.py` | Downloads, checks and installs the new version when you click **Update now** |
 
 ## Changelog
+
+### 2.7.1
+
+- **Update now:** when a new version is out, TuxPad can download it, check it and install it for you. You only type your password.
 
 ### 2.7.0
 

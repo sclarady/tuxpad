@@ -12,7 +12,8 @@ from window import MainWindow
 app = QApplication(sys.argv)
 said, opened = [], []
 QMessageBox.information = lambda *a: said.append(a[2])
-QDesktopServices.openUrl = lambda url: opened.append(url.toString())
+import update_now
+update_now.open_page = lambda: opened.append(update_now.PAGE)      # run from here, not from the .deb
 w = MainWindow()
 w.show()
 

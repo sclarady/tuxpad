@@ -117,7 +117,7 @@ def _updates_initialize(self):
     tell.toggled.connect(self.tell_updates)
 
 def show_update(self, version, asked, worked):
-    from updates import PAGE
+    import update_now
     from version import VERSION
     if worked:
         self.hide_update()
@@ -130,7 +130,7 @@ def show_update(self, version, asked, worked):
         text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         text.setIndent(6)
         self.update_bar.addWidget(text)
-        for label, fn in [('Download', lambda: QDesktopServices.openUrl(QUrl(PAGE))), ('Skip this version', lambda: (self.updates.skip(version), self.hide_update()))]:
+        for label, fn in [(update_now.label(), lambda: update_now.run(self, VERSION)), ('Skip this version', lambda: (self.updates.skip(version), self.hide_update()))]:
             button = QPushButton(label)
             button.clicked.connect(lambda checked=False, f=fn: f())
             self.update_bar.addWidget(button)
