@@ -1,7 +1,8 @@
 """TuxPad's icons: small drawings on a 32 by 32 grid, and which one each menu entry uses."""
 import functools
-from PyQt6.QtCore import QByteArray
-from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtCore import QByteArray, Qt
+from PyQt6.QtGui import QIcon, QPainter, QPixmap
+from PyQt6.QtSvg import QSvgRenderer
 
 def text(letters, x, y, size, color, family='sans-serif'):
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="bold" font-family="{family}" fill="{color}">{letters}</text>'
@@ -234,7 +235,12 @@ def icon(name, on_off=False):
     drawing = SHAPES.get(name, SHAPES['doc'])
     result = QIcon()
     for state, shape in [(QIcon.State.Off, drawing), (QIcon.State.On, drawing + CHECK if on_off else drawing)]:
-        pix = QPixmap()
-        pix.loadFromData(QByteArray(f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32" stroke-linejoin="round">{shape}</svg>'.encode()), 'SVG')
+        # Drawn with QtSvg itself. QPixmap can only read SVG with an extra plugin (qt6-svg-plugins) that newer systems leave out.
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" stroke-linejoin="round">{shape}</svg>'
+        pix = QPixmap(64, 64)
+        pix.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pix)
+        QSvgRenderer(QByteArray(svg.encode())).render(painter)
+        painter.end()
         result.addPixmap(pix, QIcon.Mode.Normal, state)
     return result

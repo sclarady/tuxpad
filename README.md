@@ -25,7 +25,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.7.1_all.deb
+sudo apt install ./tuxpad_2.7.2_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -273,6 +273,10 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `update_now.py` | Downloads, checks and installs the new version when you click **Update now** |
 
 ## Changelog
+
+### 2.7.2
+
+- The toolbar, menu and tab icons show again on newer Linux systems, such as a clean install of Ubuntu 25.10 or 26.04. They needed an extra Qt package (`qt6-svg-plugins`) that those systems no longer install by themselves. TuxPad now draws its icons without it.
 
 ### 2.7.1
 

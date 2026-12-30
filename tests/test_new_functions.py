@@ -352,6 +352,16 @@ class IconTest(WindowCase):
             self.assertFalse(action.icon().isNull(), key)
             self.assertNotEqual(action.icon().pixmap(32, 32).toImage(), plain, key)
 
+    def test_icons_show_without_the_svg_picture_plugin(self):
+        """Newer systems do not install qt6-svg-plugins, so QPixmap cannot read SVG there."""
+        icons.icon.cache_clear()
+        self.addCleanup(icons.icon.cache_clear)
+        with mock.patch.object(icons.QPixmap, "loadFromData", return_value=False):
+            for name in icons.SHAPES:
+                picture = icons.icon(name).pixmap(32, 32).toImage()
+                self.assertFalse(picture.isNull(), name)
+                self.assertTrue(any(picture.pixelColor(x, y).alpha() for x in range(0, 32, 2) for y in range(0, 32, 2)), name)
+
 
 class DateTest(WindowCase):
     def test_date_time_or_both(self):
